@@ -1,0 +1,18 @@
+# Frontend
+node_modules/
+dist/
+
+# .NET
+**/bin/
+**/obj/
+.vs/
+
+# Cấu hình riêng và thông tin nhạy cảm
+.env
+.env.*
+!.env.example
+appsettings.Development.json
+
+# IDE
+.vscode/
+.idea/
