@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import './Login.css'
+import { authRequest } from './authApi'
 
 let googleScript
 function loadGoogle() {
@@ -8,50 +8,27 @@ function loadGoogle() {
       const script = document.createElement('script')
       script.src = 'https://accounts.google.com/gsi/client'
       script.onload = resolve
-      script.onerror = reject
+      script.onerror = () => { googleScript = null; reject(new Error('Google')) }
       document.head.appendChild(script)
     })
   }
   return googleScript
 }
 
-export default function Login() {
+export default function GoogleButton({ onToken }) {
   const button = useRef(null)
-  const [session, setSession] = useState(null)
+  const handler = useRef(onToken)
   const [notice, setNotice] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
 
-  async function signIn(path, body) {
-    setBusy(true)
-    setError('')
-    try {
-      const response = await fetch('/api/auth/' + path, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      })
-      if (response.status === 429) throw new Error('Vui lòng thử lại sau một phút.')
-      const data = await response.json()
-      if (!response.ok || !data.accessToken) throw new Error(data.message || 'Không thể đăng nhập.')
-      setSession(data)
-    } catch (err) {
-      setError(err instanceof SyntaxError ? 'Không kết nối được API.' : err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
+  useEffect(() => { handler.current = onToken }, [onToken])
 
   useEffect(() => {
-    if (session) return
     let active = true
     async function setup() {
-      const response = await fetch('/api/auth/google/client-id')
-      if (!response.ok) throw new Error()
-      const { clientId } = await response.json()
+      const { clientId } = await authRequest('google/client-id')
       if (!active) return
       if (!clientId) {
-        setNotice('Chưa cấu hình Google Client ID trên máy chủ.')
+        setNotice('Máy chủ chưa cấu hình đăng nhập Google.')
         return
       }
       await loadGoogle()
@@ -60,51 +37,22 @@ export default function Login() {
       googleId.initialize({
         client_id: clientId,
         callback: ({ credential }) => {
-          if (active) signIn('google', { idToken: credential })
+          if (active && credential) handler.current(credential)
         },
       })
       googleId.renderButton(button.current, {
         theme: 'outline', size: 'large', text: 'continue_with', locale: 'vi',
-        width: Math.min(360, button.current.clientWidth),
+        width: Math.min(340, button.current.clientWidth),
       })
-      setNotice('')
     }
     setup().catch(() => {
-      if (active) setNotice('Không tải được đăng nhập Google. Kiểm tra API và kết nối mạng.')
+      if (active) setNotice('Không tải được đăng nhập Google. Hãy kiểm tra API và kết nối mạng.')
     })
     return () => { active = false }
-  }, [session])
+  }, [])
 
-  function submit(event) {
-    event.preventDefault()
-    const form = new FormData(event.currentTarget)
-    signIn('login', { email: form.get('email'), password: form.get('password') })
-  }
-
-  return (
-    <main className="login-page">
-      <section className="login-card">
-        <div className="brand"><span>✦</span> StudyMate AI</div>
-        {session ? <>
-          <h1>Chào {session.fullName}!</h1>
-          <p>{session.email}</p>
-          <button className="primary" onClick={() => {
-            window.google?.accounts.id.disableAutoSelect()
-            setSession(null)
-          }}>Đăng xuất</button>
-        </> : <>
-          <h1>Đăng nhập</h1>
-          <div className="google-button" ref={button} />
-          {notice && <p role="status">{notice}</p>}
-          <div className="divider">hoặc dùng email</div>
-          <form onSubmit={submit}>
-            <label>Email<input type="email" name="email" autoComplete="username" required /></label>
-            <label>Mật khẩu<input type="password" name="password" autoComplete="current-password" required /></label>
-            <button className="primary" disabled={busy}>{busy ? 'Đang đăng nhập…' : 'Đăng nhập'}</button>
-          </form>
-          {error && <p role="alert">{error}</p>}
-        </>}
-      </section>
-    </main>
-  )
+  return <div className="mt-3">
+    <div ref={button} />
+    {notice && <p className="text-sm text-slate-500" role="status">{notice}</p>}
+  </div>
 }

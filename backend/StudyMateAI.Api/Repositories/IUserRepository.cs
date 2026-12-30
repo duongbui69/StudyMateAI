@@ -8,6 +8,7 @@ public interface IUserRepository
     Task<User?> getByIdUser(int userId);
     Task<User?> getByEmailUser(string email);
     Task<User?> getByGoogleIdAsync(string googleId);
+    Task<bool> LinkGoogleAsync(User user, string googleId);
     Task<bool> EmailExistsAsync(string email);
     Task<int?> GetDefaultRoleIdAsync();
     Task AddUserAsync(User user);

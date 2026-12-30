@@ -19,7 +19,7 @@ public class GoogleAuthService : IGoogleAuthService
             ClientId = clientId;
     }
 
-    public async Task<(GoogleLoginStatus Status, AuthResponseDTO? Response)> LoginAsync(string idToken)
+    public async Task<(GoogleLoginStatus Status, AuthResponseDTO? Response)> LoginAsync(string idToken, string? linkPassword = null)
     {
         if (ClientId == null) return (GoogleLoginStatus.Unavailable, null);
         GoogleJsonWebSignature.Payload payload;
@@ -40,11 +40,11 @@ public class GoogleAuthService : IGoogleAuthService
             return (GoogleLoginStatus.Unavailable, null);
         }
 
-        return await LoginVerifiedAsync(payload);
+        return await LoginVerifiedAsync(payload, linkPassword);
     }
 
     internal async Task<(GoogleLoginStatus Status, AuthResponseDTO? Response)> LoginVerifiedAsync(
-        GoogleJsonWebSignature.Payload payload)
+        GoogleJsonWebSignature.Payload payload, string? linkPassword = null)
     {
         if (!payload.EmailVerified || string.IsNullOrWhiteSpace(payload.Subject) ||
             payload.Subject.Length > 255 || string.IsNullOrWhiteSpace(payload.Email) || payload.Email.Length > 254)
@@ -55,8 +55,25 @@ public class GoogleAuthService : IGoogleAuthService
         if (user == null)
         {
             // Không liên kết tài khoản chỉ dựa trên email trùng nhau.
-            if (await _userRepo.EmailExistsAsync(email))
-                return (GoogleLoginStatus.ExistingAccount, null);
+            var existing = await _userRepo.getByEmailUser(email);
+            if (existing != null)
+            {
+                if (existing.GoogleId != null || existing.PasswordHash == null ||
+                    !existing.EmailVerified || existing.Status != "Active" ||
+                    !string.Equals(existing.Email, email, StringComparison.OrdinalIgnoreCase))
+                    return (GoogleLoginStatus.ExistingAccount, null);
+
+                if (linkPassword == null) return (GoogleLoginStatus.ConfirmLink, null);
+                if (string.IsNullOrWhiteSpace(linkPassword) ||
+                    System.Text.Encoding.UTF8.GetByteCount(linkPassword) > 72 ||
+                    !BCrypt.Net.BCrypt.Verify(linkPassword, existing.PasswordHash))
+                    return (GoogleLoginStatus.WrongPassword, null);
+
+                if (!await _userRepo.LinkGoogleAsync(existing, payload.Subject))
+                    return (GoogleLoginStatus.Invalid, null);
+                return (GoogleLoginStatus.Success, _jwtService.Create(existing));
+            }
+            if (linkPassword != null) return (GoogleLoginStatus.Invalid, null);
 
             if (!email.EndsWith("@gmail.com", StringComparison.Ordinal) && string.IsNullOrWhiteSpace(payload.HostedDomain))
                 return (GoogleLoginStatus.NeedsEmailProof, null);

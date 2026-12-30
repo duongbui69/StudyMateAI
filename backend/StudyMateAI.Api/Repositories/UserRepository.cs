@@ -30,6 +30,16 @@ public class UserRepository : IUserRepository
         _context.Users.Remove(user);
     }
 
+    public async Task<bool> LinkGoogleAsync(User user, string googleId)
+    {
+        var updated = await _context.Users
+            .Where(u => u.UserId == user.UserId && u.GoogleId == null && u.Email == user.Email &&
+                u.EmailVerified && u.Status == "Active" && u.RoleId == user.RoleId &&
+                u.PasswordHash == user.PasswordHash)
+            .ExecuteUpdateAsync(update => update.SetProperty(u => u.GoogleId, googleId));
+        return updated == 1;
+    }
+
     public async Task<bool> EmailExistsAsync(string email)
     {
         return await _context.Users

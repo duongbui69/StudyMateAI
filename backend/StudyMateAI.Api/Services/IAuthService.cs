@@ -11,5 +11,5 @@ public interface IAuthService
     Task<AuthStatus> RegisterAsync(RegisterDTO request);
     Task<AuthStatus> ResendAsync(ResendOtpDTO request);
     Task<AuthStatus> VerifyAsync(VerifyEmailDTO request);
-    Task<AuthResponseDTO?> LoginAsync(LoginDTO request);
+    Task<(AuthResponseDTO? Session, bool RequiresVerification)> LoginAsync(LoginDTO request);
 }

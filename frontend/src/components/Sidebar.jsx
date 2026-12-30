@@ -2,7 +2,7 @@ import { menu } from '../data/menu'
 
 const Group = ({ text }) => <p className="px-3 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">{text}</p>
 
-export default function Sidebar({ view, open, onSelect }) {
+export default function Sidebar({ isAdmin, view, open, onSelect }) {
   const item = ([id, label, icon]) => (
     <button key={id} onClick={() => onSelect(id)}
       className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium ${view === id ? 'bg-primary-50 text-primary-700' : 'text-slate-600 hover:bg-slate-100'}`}>
@@ -17,7 +17,7 @@ export default function Sidebar({ view, open, onSelect }) {
       </div>
       <nav className="flex-1 overflow-y-auto p-3 space-y-1">
         <Group text="Học tập chính" />{menu.slice(0, 6).map(item)}
-        <Group text="Tài khoản & Hệ thống" />{menu.slice(6).map(item)}
+        <Group text="Tài khoản & Hệ thống" />{menu.slice(6).filter(([id]) => id !== 'admin' || isAdmin).map(item)}
       </nav>
       <div className="p-4 border-t border-slate-200">
         <div className="rounded-xl p-3.5 text-white bg-gradient-to-br from-primary-600 to-indigo-700">

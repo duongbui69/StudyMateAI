@@ -66,15 +66,21 @@ public class AuthController : ControllerBase
     {
         try
         {
-            var result = await google.LoginAsync(request.IdToken);
+            var result = await google.LoginAsync(request.IdToken, request.LinkPassword);
             return result.Status switch
             {
                 GoogleLoginStatus.Success => Ok(result.Response),
+                GoogleLoginStatus.ConfirmLink => Conflict(new { code = "GOOGLE_LINK_REQUIRED", message = "Nhập mật khẩu StudyMate AI để liên kết Google." }),
+                GoogleLoginStatus.WrongPassword => Unauthorized(new { message = "Mật khẩu StudyMate AI không đúng." }),
                 GoogleLoginStatus.ExistingAccount => Conflict(new { message = "Email đã đăng ký. Hãy đăng nhập bằng phương thức ban đầu." }),
                 GoogleLoginStatus.NeedsEmailProof => BadRequest(new { message = "Với email ngoài Gmail hoặc Google Workspace, hãy đăng ký bằng email và xác thực OTP." }),
                 GoogleLoginStatus.Unavailable => StatusCode(503, new { message = "Đăng nhập Google chưa sẵn sàng." }),
                 _ => Unauthorized(new { message = "Thông tin Google không hợp lệ hoặc tài khoản không hoạt động." })
             };
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Conflict(new { message = "Tài khoản đã thay đổi. Vui lòng đăng nhập lại." });
         }
         catch (DbUpdateException ex) when (ex.InnerException is SqlException { Number: 2601 or 2627 })
         {
@@ -86,8 +92,11 @@ public class AuthController : ControllerBase
     public async Task<ActionResult<AuthResponseDTO>> Login(LoginDTO request)
     {
         var result = await _authService.LoginAsync(request);
-        if (result == null) return Unauthorized(new { message = "Thông tin sai hoặc tài khoản chưa được xác thực hay đã bị khóa." });
-        return Ok(result);
+        if (result.RequiresVerification)
+            return StatusCode(403, new { code = "EMAIL_NOT_VERIFIED", message = "Vui lòng xác thực email." });
+        if (result.Session == null)
+            return Unauthorized(new { message = "Email hoặc mật khẩu không đúng hoặc tài khoản đã bị khóa." });
+        return Ok(result.Session);
     }
 
     private async Task<IActionResult> RespondAsync(Task<AuthStatus> action)

@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Sidebar from './components/Sidebar'
 import Header from './components/Header'
 import DocumentsPage from './pages/DocumentsPage'
@@ -22,7 +22,22 @@ export default function App() {
   const [view, setView] = useState('dashboard')
   const [open, setOpen] = useState(false)
   const [toast, setToast] = useState('')
-  const [user, setUser] = useState('')
+  const [session, setSession] = useState(null)
+  const user = session?.fullName
+  const isAdmin = session?.roleName === 'Admin'
+
+  useEffect(() => {
+    if (!session) return
+    const timer = setTimeout(() => setSession(null), Math.max(0, Date.parse(session.expiresAt) - Date.now()))
+    return () => clearTimeout(timer)
+  }, [session])
+
+  function logout() {
+    window.google?.accounts.id.disableAutoSelect()
+    setSession(null)
+    setToast('')
+    setOpen(false)
+  }
   const Page = pages[view]
 
   function showToast(message) {
@@ -32,15 +47,19 @@ export default function App() {
 
   const toastBox = toast && <div className="fixed bottom-5 right-5 z-50 bg-slate-900 text-white px-4 py-3 rounded-xl text-sm">{toast}</div>
 
-  if (!user) return <><AuthPage showToast={showToast} onLogin={name => { setUser(name); setView('dashboard') }} />{toastBox}</>
+  if (!session) return <AuthPage onLogin={data => {
+    setSession(data)
+    setView('dashboard')
+    setOpen(false)
+  }} />
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <Sidebar view={view} open={open} onSelect={id => { setView(id); setOpen(false) }} />
+      <Sidebar isAdmin={isAdmin} view={view} open={open} onSelect={id => { setView(id); setOpen(false) }} />
       <div className="flex-1 flex flex-col min-w-0">
-        <Header user={user} onMenu={() => setOpen(!open)} onProfile={() => setView('profile')} onLogout={() => setUser('')} />
+        <Header role={session.roleName} user={user} onMenu={() => setOpen(!open)} onProfile={() => setView('profile')} onLogout={logout} />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <Page showToast={showToast} go={setView} user={user} setUser={setUser} />
+          <Page showToast={showToast} go={setView} user={user} email={session.email} />
         </main>
       </div>
       {toastBox}

@@ -136,12 +136,13 @@ public class AuthService : IAuthService
         return true;
     }
 
-    public async Task<AuthResponseDTO?> LoginAsync(LoginDTO request)
+    public async Task<(AuthResponseDTO? Session, bool RequiresVerification)> LoginAsync(LoginDTO request)
     {
-        if (Encoding.UTF8.GetByteCount(request.Password) > 72) return null;
+        if (Encoding.UTF8.GetByteCount(request.Password) > 72) return (null, false);
         var user = await _userRepo.getByEmailUser(request.Email.Trim().ToLowerInvariant());
-        if (user?.PasswordHash == null || !user.EmailVerified || user.Status != "Active" ||
-            !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash)) return null;
-        return _jwtService.Create(user);
+        if (user?.PasswordHash == null || user.Status != "Active" ||
+            !BCrypt.Net.BCrypt.Verify(request.Password, user.PasswordHash)) return (null, false);
+        if (!user.EmailVerified) return (null, true);
+        return (_jwtService.Create(user), false);
     }
 }
