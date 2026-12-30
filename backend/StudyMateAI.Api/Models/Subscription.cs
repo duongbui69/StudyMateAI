@@ -12,6 +12,7 @@ public class Subscription
     public int? PaymentId { get; set; }     // null = gói miễn phí
     public DateTime StartDate { get; set; }
     public DateTime EndDate { get; set; }
+    [Required, StringLength(32)]
     public string Status { get; set; } = "Active";
 
     [ForeignKey(nameof(UserId))]

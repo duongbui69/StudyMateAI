@@ -10,7 +10,9 @@ public class Question
     public int QuizId { get; set; }
     public int TopicId { get; set; }
     public int? SourceChunkId { get; set; }
+    [Required]
     public string Content { get; set; } = "";
+    [Required, StringLength(50)]
     public string Type { get; set; } = "";
     public int Difficulty { get; set; }
     public string? SampleAnswer { get; set; }

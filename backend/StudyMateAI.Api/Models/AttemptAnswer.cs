@@ -13,6 +13,7 @@ public class AttemptAnswer
     public bool? IsCorrect { get; set; }         // null = chưa chấm
     public decimal? Score { get; set; }
     public string? AiFeedback { get; set; }
+    [Range(0, int.MaxValue)]
     public int TimeSpentSeconds { get; set; }
 
     [ForeignKey(nameof(AttemptId))]

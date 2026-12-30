@@ -8,6 +8,7 @@ public class QuestionOption
     [Key]
     public int OptionId { get; set; }
     public int QuestionId { get; set; }
+    [Required]
     public string Content { get; set; } = "";
     public bool IsCorrect { get; set; }
 

@@ -8,7 +8,9 @@ public class Summary
     [Key]
     public int SummaryId { get; set; }
     public int DocumentId { get; set; }
+    [Required, StringLength(50)]
     public string Level { get; set; } = "";
+    [Required]
     public string Content { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

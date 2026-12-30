@@ -8,7 +8,9 @@ public class Message
     [Key]
     public int MessageId { get; set; }
     public int ConversationId { get; set; }
+    [Required, StringLength(32)]
     public string Sender { get; set; } = "";
+    [Required]
     public string Content { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

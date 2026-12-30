@@ -8,7 +8,9 @@ public class Vocabulary
     [Key]
     public int VocabularyId { get; set; }
     public int DocumentId { get; set; }
+    [Required, StringLength(255)]
     public string Word { get; set; } = "";
+    [Required]
     public string Meaning { get; set; } = "";
     public string? Example { get; set; }
 

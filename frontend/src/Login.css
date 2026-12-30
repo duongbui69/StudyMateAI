@@ -1,0 +1,26 @@
+body:has(.login-page) { margin: 0; display: block; }
+#root:has(.login-page) { width: 100%; max-width: none; padding: 0; border: 0; }
+.login-page, .login-page * { box-sizing: border-box; }
+.login-page {
+  min-height: 100dvh; display: grid; place-items: center; padding: 18px;
+  font: 16px/1.5 system-ui, sans-serif; color: #182143; text-align: left;
+  background: radial-gradient(ellipse at 10% 5%, #dcdfff, transparent 58%), #f2f6ff;
+}
+.login-card {
+  width: min(100%, 440px); background: white; padding: clamp(20px, 6vw, 40px);
+  border-radius: 24px; box-shadow: 0 16px 64px #28388618; overflow-wrap: anywhere;
+}
+.login-card .brand { color: #4338ca; font-weight: 750; display: flex; gap: 10px; align-items: center; }
+.login-card .brand span { background: #4338ca; color: white; padding: 4px 10px; border-radius: 11px; }
+.login-card h1 { margin: 26px 0; font: 700 31px/1.25 system-ui; letter-spacing: -1px; color: inherit; }
+.login-card .divider { display: flex; gap: 12px; align-items: center; margin: 22px 0; color: #606880; font-size: 14px; }
+.login-card .divider::before, .login-card .divider::after { content: ''; flex: 1; height: 1px; background: #dee2ef; }
+.login-card label { display: block; font-size: 14px; font-weight: 600; }
+.login-card input, .login-card .primary {
+  display: block; width: 100%; padding: 12px; font: 16px system-ui; border-radius: 10px;
+  margin: 6px 0 18px; background: white; color: inherit; border: 1px solid #cdd3e3;
+}
+.login-card .primary { margin: 24px 0 0; background: #4338ca; color: white; font-weight: 600; border: 0; cursor: pointer; }
+.login-card .primary:hover { background: #362ba9; }
+.login-card p { font-size: 14px; color: #515b78; margin: 14px 0; }
+.login-card [role=alert] { color: #ac243a; }

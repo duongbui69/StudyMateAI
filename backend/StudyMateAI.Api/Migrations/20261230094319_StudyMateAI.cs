@@ -18,7 +18,7 @@ namespace StudyMateAI.Api.Migrations
                 {
                     PlanId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    PlanName = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    PlanName = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     Price = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
                     DurationDays = table.Column<int>(type: "int", nullable: false),
                     MaxDocuments = table.Column<int>(type: "int", nullable: false),
@@ -29,6 +29,7 @@ namespace StudyMateAI.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Plans", x => x.PlanId);
+                    table.CheckConstraint("CK_Plan_Limits", "[Price] >= 0 AND [DurationDays] > 0 AND [MaxDocuments] >= 0 AND [DailyQuestions] >= 0 AND [DailyQuizzes] >= 0 AND [MonthlyVideos] >= 0");
                 });
 
             migrationBuilder.CreateTable(
@@ -37,7 +38,7 @@ namespace StudyMateAI.Api.Migrations
                 {
                     RoleId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
-                    RoleName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    RoleName = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -51,11 +52,11 @@ namespace StudyMateAI.Api.Migrations
                     UserId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     RoleId = table.Column<int>(type: "int", nullable: false),
-                    FullName = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Email = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    PasswordHash = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    GoogleId = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    FullName = table.Column<string>(type: "nvarchar(150)", maxLength: 150, nullable: false),
+                    Email = table.Column<string>(type: "nvarchar(254)", maxLength: 254, nullable: false),
+                    PasswordHash = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
+                    GoogleId = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     EmailVerified = table.Column<bool>(type: "bit", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -76,8 +77,8 @@ namespace StudyMateAI.Api.Migrations
                     AuditLogId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     AdminId = table.Column<int>(type: "int", nullable: false),
-                    Action = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TargetType = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Action = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    TargetType = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     TargetId = table.Column<int>(type: "int", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -98,10 +99,10 @@ namespace StudyMateAI.Api.Migrations
                     DocumentId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserId = table.Column<int>(type: "int", nullable: false),
-                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    FilePath = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Category = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
+                    FilePath = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: false),
+                    Category = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     UploadedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     FileSize = table.Column<long>(type: "bigint", nullable: false),
                     PageCount = table.Column<int>(type: "int", nullable: false)
@@ -109,6 +110,7 @@ namespace StudyMateAI.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Documents", x => x.DocumentId);
+                    table.CheckConstraint("CK_Document_Size", "[FileSize] >= 0 AND [PageCount] >= 0");
                     table.ForeignKey(
                         name: "FK_Documents_Users_UserId",
                         column: x => x.UserId,
@@ -125,15 +127,16 @@ namespace StudyMateAI.Api.Migrations
                     UserId = table.Column<int>(type: "int", nullable: false),
                     PlanId = table.Column<int>(type: "int", nullable: false),
                     Amount = table.Column<decimal>(type: "decimal(18,2)", precision: 18, scale: 2, nullable: false),
-                    TxnRef = table.Column<string>(type: "nvarchar(450)", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TxnRef = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     PaidAt = table.Column<DateTime>(type: "datetime2", nullable: true),
-                    VnpTransactionNo = table.Column<string>(type: "nvarchar(max)", nullable: true)
+                    VnpTransactionNo = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: true)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Payments", x => x.PaymentId);
+                    table.CheckConstraint("CK_Payment_Amount", "[Amount] >= 0");
                     table.ForeignKey(
                         name: "FK_Payments_Plans_PlanId",
                         column: x => x.PlanId,
@@ -153,7 +156,7 @@ namespace StudyMateAI.Api.Migrations
                     UsageLogId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserId = table.Column<int>(type: "int", nullable: false),
-                    Feature = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Feature = table.Column<string>(type: "nvarchar(100)", maxLength: 100, nullable: false),
                     UsedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -173,8 +176,8 @@ namespace StudyMateAI.Api.Migrations
                     TokenId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     UserId = table.Column<int>(type: "int", nullable: false),
-                    TokenType = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    TokenHash = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    TokenType = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
+                    TokenHash = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     ExpiresAt = table.Column<DateTime>(type: "datetime2", nullable: false),
                     UsedAt = table.Column<DateTime>(type: "datetime2", nullable: true)
                 },
@@ -196,7 +199,7 @@ namespace StudyMateAI.Api.Migrations
                     ConversationId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
-                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -225,6 +228,7 @@ namespace StudyMateAI.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_DocumentChunks", x => x.ChunkId);
+                    table.CheckConstraint("CK_DocumentChunk_Position", "[ChunkIndex] >= 0 AND ([PageNumber] IS NULL OR [PageNumber] >= 1)");
                     table.ForeignKey(
                         name: "FK_DocumentChunks_Documents_DocumentId",
                         column: x => x.DocumentId,
@@ -240,7 +244,7 @@ namespace StudyMateAI.Api.Migrations
                     GrammarId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
-                    Structure = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Structure = table.Column<string>(type: "nvarchar(1000)", maxLength: 1000, nullable: false),
                     Meaning = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Example = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -262,7 +266,7 @@ namespace StudyMateAI.Api.Migrations
                     QuizId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
-                    Title = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Title = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -283,7 +287,7 @@ namespace StudyMateAI.Api.Migrations
                     SummaryId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
-                    Level = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Level = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -305,7 +309,7 @@ namespace StudyMateAI.Api.Migrations
                     TopicId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
-                    TopicName = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    TopicName = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false)
                 },
                 constraints: table =>
                 {
@@ -326,9 +330,9 @@ namespace StudyMateAI.Api.Migrations
                         .Annotation("SqlServer:Identity", "1, 1"),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
                     Script = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    VideoPath = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    SubtitlePath = table.Column<string>(type: "nvarchar(max)", nullable: true),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    VideoPath = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: true),
+                    SubtitlePath = table.Column<string>(type: "nvarchar(2048)", maxLength: 2048, nullable: true),
+                    Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -349,7 +353,7 @@ namespace StudyMateAI.Api.Migrations
                     VocabularyId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     DocumentId = table.Column<int>(type: "int", nullable: false),
-                    Word = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Word = table.Column<string>(type: "nvarchar(255)", maxLength: 255, nullable: false),
                     Meaning = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     Example = table.Column<string>(type: "nvarchar(max)", nullable: true)
                 },
@@ -375,11 +379,12 @@ namespace StudyMateAI.Api.Migrations
                     PaymentId = table.Column<int>(type: "int", nullable: true),
                     StartDate = table.Column<DateTime>(type: "datetime2", nullable: false),
                     EndDate = table.Column<DateTime>(type: "datetime2", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false)
+                    Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false)
                 },
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Subscriptions", x => x.SubscriptionId);
+                    table.CheckConstraint("CK_Subscription_Dates", "[EndDate] >= [StartDate]");
                     table.ForeignKey(
                         name: "FK_Subscriptions_Payments_PaymentId",
                         column: x => x.PaymentId,
@@ -404,7 +409,7 @@ namespace StudyMateAI.Api.Migrations
                     MessageId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     ConversationId = table.Column<int>(type: "int", nullable: false),
-                    Sender = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Sender = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
@@ -433,6 +438,7 @@ namespace StudyMateAI.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_Attempts", x => x.AttemptId);
+                    table.CheckConstraint("CK_Attempt_Dates", "[SubmittedAt] IS NULL OR [SubmittedAt] >= [StartedAt]");
                     table.ForeignKey(
                         name: "FK_Attempts_Quizzes_QuizId",
                         column: x => x.QuizId,
@@ -451,7 +457,7 @@ namespace StudyMateAI.Api.Migrations
                     TopicId = table.Column<int>(type: "int", nullable: false),
                     SourceChunkId = table.Column<int>(type: "int", nullable: true),
                     Content = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Type = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Type = table.Column<string>(type: "nvarchar(50)", maxLength: 50, nullable: false),
                     Difficulty = table.Column<int>(type: "int", nullable: false),
                     SampleAnswer = table.Column<string>(type: "nvarchar(max)", nullable: true),
                     Explanation = table.Column<string>(type: "nvarchar(max)", nullable: true)
@@ -517,6 +523,7 @@ namespace StudyMateAI.Api.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AttemptAnswers", x => x.AttemptAnswerId);
+                    table.CheckConstraint("CK_AttemptAnswer_Time", "[TimeSpentSeconds] >= 0");
                     table.ForeignKey(
                         name: "FK_AttemptAnswers_Attempts_AttemptId",
                         column: x => x.AttemptId,
@@ -558,8 +565,8 @@ namespace StudyMateAI.Api.Migrations
                     ReportId = table.Column<int>(type: "int", nullable: false)
                         .Annotation("SqlServer:Identity", "1, 1"),
                     QuestionId = table.Column<int>(type: "int", nullable: false),
-                    Reason = table.Column<string>(type: "nvarchar(max)", nullable: false),
-                    Status = table.Column<string>(type: "nvarchar(max)", nullable: false),
+                    Reason = table.Column<string>(type: "nvarchar(2000)", maxLength: 2000, nullable: false),
+                    Status = table.Column<string>(type: "nvarchar(32)", maxLength: 32, nullable: false),
                     CreatedAt = table.Column<DateTime>(type: "datetime2", nullable: false)
                 },
                 constraints: table =>
@@ -591,6 +598,7 @@ namespace StudyMateAI.Api.Migrations
                 {
                     table.PrimaryKey("PK_ReviewSchedules", x => x.ReviewId);
                     table.CheckConstraint("CK_ReviewSchedule_OneTarget", "([QuestionId] IS NULL AND [VocabularyId] IS NOT NULL) OR ([QuestionId] IS NOT NULL AND [VocabularyId] IS NULL)");
+                    table.CheckConstraint("CK_ReviewSchedule_Progress", "[IntervalDays] >= 0 AND [Repetition] >= 0");
                     table.ForeignKey(
                         name: "FK_ReviewSchedules_Questions_QuestionId",
                         column: x => x.QuestionId,
@@ -627,9 +635,10 @@ namespace StudyMateAI.Api.Migrations
                 });
 
             migrationBuilder.CreateIndex(
-                name: "IX_AttemptAnswers_AttemptId",
+                name: "IX_AttemptAnswers_AttemptId_QuestionId",
                 table: "AttemptAnswers",
-                column: "AttemptId");
+                columns: new[] { "AttemptId", "QuestionId" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_AttemptAnswers_QuestionId",
@@ -662,9 +671,10 @@ namespace StudyMateAI.Api.Migrations
                 column: "DocumentId");
 
             migrationBuilder.CreateIndex(
-                name: "IX_DocumentChunks_DocumentId",
+                name: "IX_DocumentChunks_DocumentId_ChunkIndex",
                 table: "DocumentChunks",
-                column: "DocumentId");
+                columns: new[] { "DocumentId", "ChunkIndex" },
+                unique: true);
 
             migrationBuilder.CreateIndex(
                 name: "IX_Documents_UserId",
@@ -742,6 +752,12 @@ namespace StudyMateAI.Api.Migrations
                 filter: "[VocabularyId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
+                name: "IX_Roles_RoleName",
+                table: "Roles",
+                column: "RoleName",
+                unique: true);
+
+            migrationBuilder.CreateIndex(
                 name: "IX_Subscriptions_PaymentId",
                 table: "Subscriptions",
                 column: "PaymentId",
@@ -778,6 +794,13 @@ namespace StudyMateAI.Api.Migrations
                 table: "Users",
                 column: "Email",
                 unique: true);
+
+            migrationBuilder.CreateIndex(
+                name: "IX_Users_GoogleId",
+                table: "Users",
+                column: "GoogleId",
+                unique: true,
+                filter: "[GoogleId] IS NOT NULL");
 
             migrationBuilder.CreateIndex(
                 name: "IX_Users_RoleId",

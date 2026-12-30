@@ -34,8 +34,30 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
 
     protected override void OnModelCreating(ModelBuilder b)
     {
+        b.Entity<User>().Property(x => x.Email).IsConcurrencyToken();
+        b.Entity<UserToken>().HasIndex(x => new { x.UserId, x.TokenType })
+            .IsUnique().HasFilter("[UsedAt] IS NULL AND [TokenType] = N'VerifyEmail'");
         b.Entity<User>().HasIndex(x => x.Email).IsUnique();
         b.Entity<Payment>().HasIndex(x => x.TxnRef).IsUnique();
+
+        b.Entity<User>().HasIndex(x => x.GoogleId).IsUnique().HasFilter("[GoogleId] IS NOT NULL");
+        b.Entity<Role>().HasIndex(x => x.RoleName).IsUnique();
+        b.Entity<DocumentChunk>().HasIndex(x => new { x.DocumentId, x.ChunkIndex }).IsUnique();
+        b.Entity<AttemptAnswer>().HasIndex(x => new { x.AttemptId, x.QuestionId }).IsUnique();
+
+        b.Entity<Plan>().ToTable(t => t.HasCheckConstraint("CK_Plan_Limits",
+            "[Price] >= 0 AND [DurationDays] > 0 AND [MaxDocuments] >= 0 AND " +
+            "[DailyQuestions] >= 0 AND [DailyQuizzes] >= 0 AND [MonthlyVideos] >= 0"));
+        b.Entity<Payment>().ToTable(t => t.HasCheckConstraint("CK_Payment_Amount", "[Amount] >= 0"));
+        b.Entity<Subscription>().ToTable(t => t.HasCheckConstraint("CK_Subscription_Dates", "[EndDate] >= [StartDate]"));
+        b.Entity<Document>().ToTable(t => t.HasCheckConstraint("CK_Document_Size", "[FileSize] >= 0 AND [PageCount] >= 0"));
+        b.Entity<DocumentChunk>().ToTable(t => t.HasCheckConstraint("CK_DocumentChunk_Position",
+            "[ChunkIndex] >= 0 AND ([PageNumber] IS NULL OR [PageNumber] >= 1)"));
+        b.Entity<Attempt>().ToTable(t => t.HasCheckConstraint("CK_Attempt_Dates",
+            "[SubmittedAt] IS NULL OR [SubmittedAt] >= [StartedAt]"));
+        b.Entity<AttemptAnswer>().ToTable(t => t.HasCheckConstraint("CK_AttemptAnswer_Time", "[TimeSpentSeconds] >= 0"));
+        b.Entity<ReviewSchedule>().ToTable(t => t.HasCheckConstraint("CK_ReviewSchedule_Progress",
+            "[IntervalDays] >= 0 AND [Repetition] >= 0"));
 
         b.Entity<Plan>().Property(x => x.Price).HasPrecision(18, 2);
         b.Entity<Payment>().Property(x => x.Amount).HasPrecision(18, 2);

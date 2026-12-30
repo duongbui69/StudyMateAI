@@ -13,8 +13,8 @@ using StudyMateAI.Api.Data;
 namespace StudyMateAI.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261229064807_StudyMateAI")]
-    partial class StudyMateAI
+    [Migration("20261230102840_EmailVerification")]
+    partial class EmailVerification
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)
@@ -51,7 +51,10 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasIndex("QuizId");
 
-                    b.ToTable("Attempts");
+                    b.ToTable("Attempts", t =>
+                        {
+                            t.HasCheckConstraint("CK_Attempt_Dates", "[SubmittedAt] IS NULL OR [SubmittedAt] >= [StartedAt]");
+                        });
                 });
 
             modelBuilder.Entity("StudyMateAI.Api.Models.AttemptAnswer", b =>
@@ -86,11 +89,15 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasKey("AttemptAnswerId");
 
-                    b.HasIndex("AttemptId");
-
                     b.HasIndex("QuestionId");
 
-                    b.ToTable("AttemptAnswers");
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("AttemptAnswers", t =>
+                        {
+                            t.HasCheckConstraint("CK_AttemptAnswer_Time", "[TimeSpentSeconds] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("StudyMateAI.Api.Models.AttemptChoice", b =>
@@ -118,7 +125,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Action")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("AdminId")
                         .HasColumnType("int");
@@ -131,7 +139,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("TargetType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("AuditLogId");
 
@@ -171,7 +180,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("ConversationId");
 
@@ -189,11 +199,13 @@ namespace StudyMateAI.Api.Migrations
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("DocumentId"));
 
                     b.Property<string>("Category")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("FilePath")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
 
                     b.Property<long>("FileSize")
                         .HasColumnType("bigint");
@@ -203,11 +215,13 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<DateTime>("UploadedAt")
                         .HasColumnType("datetime2");
@@ -219,7 +233,10 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Documents");
+                    b.ToTable("Documents", t =>
+                        {
+                            t.HasCheckConstraint("CK_Document_Size", "[FileSize] >= 0 AND [PageCount] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("StudyMateAI.Api.Models.DocumentChunk", b =>
@@ -248,9 +265,13 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasKey("ChunkId");
 
-                    b.HasIndex("DocumentId");
+                    b.HasIndex("DocumentId", "ChunkIndex")
+                        .IsUnique();
 
-                    b.ToTable("DocumentChunks");
+                    b.ToTable("DocumentChunks", t =>
+                        {
+                            t.HasCheckConstraint("CK_DocumentChunk_Position", "[ChunkIndex] >= 0 AND ([PageNumber] IS NULL OR [PageNumber] >= 1)");
+                        });
                 });
 
             modelBuilder.Entity("StudyMateAI.Api.Models.Grammar", b =>
@@ -273,7 +294,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Structure")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
 
                     b.HasKey("GrammarId");
 
@@ -302,7 +324,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Sender")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.HasKey("MessageId");
 
@@ -334,17 +357,20 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<string>("TxnRef")
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
                     b.Property<string>("VnpTransactionNo")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.HasKey("PaymentId");
 
@@ -355,7 +381,10 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Payments");
+                    b.ToTable("Payments", t =>
+                        {
+                            t.HasCheckConstraint("CK_Payment_Amount", "[Amount] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("StudyMateAI.Api.Models.Plan", b =>
@@ -383,7 +412,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("PlanName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
@@ -391,7 +421,10 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasKey("PlanId");
 
-                    b.ToTable("Plans");
+                    b.ToTable("Plans", t =>
+                        {
+                            t.HasCheckConstraint("CK_Plan_Limits", "[Price] >= 0 AND [DurationDays] > 0 AND [MaxDocuments] >= 0 AND [DailyQuestions] >= 0 AND [DailyQuizzes] >= 0 AND [MonthlyVideos] >= 0");
+                        });
                 });
 
             modelBuilder.Entity("StudyMateAI.Api.Models.Question", b =>
@@ -426,7 +459,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Type")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("QuestionId");
 
@@ -480,11 +514,13 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Reason")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.HasKey("ReportId");
 
@@ -509,7 +545,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("QuizId");
 
@@ -560,6 +597,8 @@ namespace StudyMateAI.Api.Migrations
                     b.ToTable("ReviewSchedules", t =>
                         {
                             t.HasCheckConstraint("CK_ReviewSchedule_OneTarget", "([QuestionId] IS NULL AND [VocabularyId] IS NOT NULL) OR ([QuestionId] IS NOT NULL AND [VocabularyId] IS NULL)");
+
+                            t.HasCheckConstraint("CK_ReviewSchedule_Progress", "[IntervalDays] >= 0 AND [Repetition] >= 0");
                         });
                 });
 
@@ -573,9 +612,13 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("RoleName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("RoleId");
+
+                    b.HasIndex("RoleName")
+                        .IsUnique();
 
                     b.ToTable("Roles");
                 });
@@ -602,7 +645,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<int>("UserId")
                         .HasColumnType("int");
@@ -617,7 +661,10 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Subscriptions");
+                    b.ToTable("Subscriptions", t =>
+                        {
+                            t.HasCheckConstraint("CK_Subscription_Dates", "[EndDate] >= [StartDate]");
+                        });
                 });
 
             modelBuilder.Entity("StudyMateAI.Api.Models.Summary", b =>
@@ -640,7 +687,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Level")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.HasKey("SummaryId");
 
@@ -662,7 +710,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("TopicName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("TopicId");
 
@@ -681,7 +730,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Feature")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<DateTime>("UsedAt")
                         .HasColumnType("datetime2");
@@ -708,33 +758,43 @@ namespace StudyMateAI.Api.Migrations
                         .HasColumnType("datetime2");
 
                     b.Property<string>("Email")
+                        .IsConcurrencyToken()
                         .IsRequired()
-                        .HasColumnType("nvarchar(450)");
+                        .HasMaxLength(254)
+                        .HasColumnType("nvarchar(254)");
 
                     b.Property<bool>("EmailVerified")
                         .HasColumnType("bit");
 
                     b.Property<string>("FullName")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
 
                     b.Property<string>("GoogleId")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("PasswordHash")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<int>("RoleId")
                         .HasColumnType("int");
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.HasKey("UserId");
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("GoogleId")
+                        .IsUnique()
+                        .HasFilter("[GoogleId] IS NOT NULL");
 
                     b.HasIndex("RoleId");
 
@@ -749,18 +809,28 @@ namespace StudyMateAI.Api.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("TokenId"));
 
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
                     b.Property<DateTime>("ExpiresAt")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("FailedAttempts")
+                        .IsConcurrencyToken()
+                        .HasColumnType("int");
+
                     b.Property<string>("TokenHash")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("TokenType")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
 
                     b.Property<DateTime?>("UsedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("datetime2");
 
                     b.Property<int>("UserId")
@@ -768,7 +838,9 @@ namespace StudyMateAI.Api.Migrations
 
                     b.HasKey("TokenId");
 
-                    b.HasIndex("UserId");
+                    b.HasIndex("UserId", "TokenType")
+                        .IsUnique()
+                        .HasFilter("[UsedAt] IS NULL AND [TokenType] = N'VerifyEmail'");
 
                     b.ToTable("UserTokens");
                 });
@@ -793,13 +865,16 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Status")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(32)
+                        .HasColumnType("nvarchar(32)");
 
                     b.Property<string>("SubtitlePath")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
 
                     b.Property<string>("VideoPath")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(2048)
+                        .HasColumnType("nvarchar(2048)");
 
                     b.HasKey("VideoId");
 
@@ -828,7 +903,8 @@ namespace StudyMateAI.Api.Migrations
 
                     b.Property<string>("Word")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.HasKey("VocabularyId");
 
